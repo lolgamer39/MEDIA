@@ -86,6 +86,7 @@
             font-weight: 800;
             color: var(--primary);
             line-height: 1;
+            transition: color 0.3s;
         }
 
         #media-label {
@@ -265,6 +266,32 @@
             background: none; border: none; color: var(--danger); font-size: 1.2rem; cursor: pointer;
         }
 
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            background: #f7fafc;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-wrapper label {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
         .alert {
             padding: 15px; border-radius: 12px; margin-top: 15px; font-weight: bold; text-align: center;
         }
@@ -294,13 +321,13 @@
 
     <div id="main-view">
         <div class="dashboard">
-            <div id="display-container">
+            <div id="display-container" onclick="toggleMedia()">
                 <div id="media-voto">0.0</div>
-                <div id="media-label">Media Ponderata</div>
+                <div id="media-label">Media Aritmetica</div>
             </div>
             <div class="swipe-indicators">
-                <div class="dot active" id="dot-ponderata"></div>
-                <div class="dot" id="dot-aritmetica"></div>
+                <div class="dot active" id="dot-aritmetica"></div>
+                <div class="dot" id="dot-ponderata"></div>
             </div>
         </div>
 
@@ -328,6 +355,11 @@
         <div class="sim-box">
             <label style="font-weight: bold; color: var(--text-muted); font-size: 0.9rem;">MEDIA CHE VUOI RAGGIUNGERE:</label>
             <input type="number" id="sim-target" placeholder="es. 27.5" step="0.1" style="font-size: 1.5rem; font-weight:bold; text-align:center; color: var(--primary);">
+            
+            <div class="checkbox-wrapper">
+                <input type="checkbox" id="sim-use-weighted">
+                <label for="sim-use-weighted">Calcola su Media Ponderata</label>
+            </div>
         </div>
 
         <div class="sim-box" style="padding-bottom: 5px;">
@@ -360,7 +392,7 @@
 
     <script>
         let exams = JSON.parse(localStorage.getItem('exams')) || [];
-        let currentMode = 'ponderata'; 
+        let currentMode = 'aritmetica'; // Impostata come default
         let listMode = 'normal';
         let editingIndex = null;
 
@@ -372,41 +404,53 @@
         }
 
         function calculateMedia() {
+            const votoEl = document.getElementById('media-voto');
+            const labelEl = document.getElementById('media-label');
+
             if (exams.length === 0) {
-                document.getElementById('media-voto').innerText = "0.0";
+                votoEl.innerText = "0.0";
                 return;
             }
 
             if (currentMode === 'ponderata') {
                 let totalPoints = 0, totalCFU = 0;
                 exams.forEach(e => { totalPoints += (e.grade * e.cfu); totalCFU += parseInt(e.cfu); });
-                document.getElementById('media-voto').innerText = (totalPoints / totalCFU).toFixed(2);
-                document.getElementById('media-label').innerText = "Media Ponderata";
+                votoEl.innerText = (totalPoints / totalCFU).toFixed(2);
+                labelEl.innerText = "Media Ponderata";
+                
+                // Aggiorna indicatori e colori
                 document.getElementById('dot-ponderata').classList.add('active');
                 document.getElementById('dot-aritmetica').classList.remove('active');
+                votoEl.style.color = "#ed8936"; // Arancione per la ponderata
             } else {
                 let sum = exams.reduce((a, b) => a + parseInt(b.grade), 0);
-                document.getElementById('media-voto').innerText = (sum / exams.length).toFixed(2);
-                document.getElementById('media-label').innerText = "Media Aritmetica";
+                votoEl.innerText = (sum / exams.length).toFixed(2);
+                labelEl.innerText = "Media Aritmetica";
+                
+                // Aggiorna indicatori e colori
                 document.getElementById('dot-aritmetica').classList.add('active');
                 document.getElementById('dot-ponderata').classList.remove('active');
+                votoEl.style.color = "var(--primary)"; // Azzurro per l'aritmetica
             }
         }
 
         function toggleMedia() {
             currentMode = (currentMode === 'ponderata') ? 'aritmetica' : 'ponderata';
+            
+            // Animazione di rimbalzo fluida
             const circle = document.getElementById('display-container');
             circle.style.transform = 'scale(0.9)';
             setTimeout(() => { circle.style.transform = 'scale(1)'; }, 150);
+            
             calculateMedia();
         }
 
         function saveExam() {
-            const name = document.getElementById('nameInput').value.trim();
+            const name = document.getElementById('nameInput').value.trim() || "Materia senza nome";
             const grade = parseInt(document.getElementById('gradeInput').value);
             const cfu = parseInt(document.getElementById('cfuInput').value);
 
-            if(name && grade && cfu && grade >= 18 && grade <= 32 && cfu > 0) {
+            if(grade >= 18 && grade <= 32 && cfu > 0) {
                 if (editingIndex !== null) { exams[editingIndex] = {name, grade, cfu}; editingIndex = null; } 
                 else { exams.push({name, grade, cfu}); }
                 closeModal('addModal');
@@ -457,7 +501,7 @@
             if(confirm(`Eliminare "${exams[index].name}"?`)) { exams.splice(index, 1); updateUI(); }
         }
 
-        // --- MODALI E SWIPE ---
+        // --- MODALI E GESTIONE SWIPE ---
         function openModal(id) { 
             const modal = document.getElementById(id);
             modal.style.display = 'flex';
@@ -469,27 +513,42 @@
                 document.getElementById('cfuInput').value = "";
             }
         }
+        
         function closeModal(id) { 
             const modal = document.getElementById(id);
             modal.classList.remove('show');
             setTimeout(() => { modal.style.display = 'none'; editingIndex = null; }, 300);
         }
 
-        let touchstartX = 0, touchstartY = 0, touchendX = 0, touchendY = 0;
+        // Swipe su mobile (migliorato per non interferire con il click)
+        let touchstartX = 0;
+        let isSwiping = false;
         const slider = document.getElementById('display-container');
-        slider.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; touchstartY = e.changedTouches[0].screenY; }, {passive: true});
+        
+        slider.addEventListener('touchstart', e => { 
+            touchstartX = e.changedTouches[0].screenX; 
+        }, {passive: true});
+        
+        slider.addEventListener('touchmove', () => { 
+            isSwiping = true; // Rileva che l'utente sta scorrendo, non tappando
+        }, {passive: true});
+        
         slider.addEventListener('touchend', e => {
-            touchendX = e.changedTouches[0].screenX; touchendY = e.changedTouches[0].screenY;
-            let diffX = Math.abs(touchendX - touchstartX), diffY = Math.abs(touchendY - touchstartY);
-            if ((diffX > diffY && diffX > 40) || (diffX === 0 && diffY === 0)) toggleMedia();
+            let touchendX = e.changedTouches[0].screenX;
+            let diffX = Math.abs(touchendX - touchstartX);
+            
+            if (isSwiping && diffX > 40) {
+                toggleMedia(); // Esegui lo switch solo se è un vero swipe orizzontale
+            }
+            isSwiping = false; // Resetta lo stato
         }, {passive: true});
 
         // --- LOGICA SIMULATORE ---
         function openSimulator() {
             document.getElementById('main-view').style.display = 'none';
             document.getElementById('simulator-view').style.display = 'flex';
-            if(document.querySelectorAll('.sim-exam-row').length === 0) addSimRow(); // Aggiunge una riga di default
-            document.getElementById('sim-results').innerHTML = ''; // Pulisce risultati vecchi
+            if(document.querySelectorAll('.sim-exam-row').length === 0) addSimRow();
+            document.getElementById('sim-results').innerHTML = ''; 
         }
 
         function closeSimulator() {
@@ -521,67 +580,78 @@
             const examRows = document.querySelectorAll('.sim-exam-row');
             if(examRows.length === 0) return alert("Aggiungi almeno un esame mancante col tasto +");
 
+            const isWeighted = document.getElementById('sim-use-weighted').checked;
             let missingExams = [];
+            
             for(let row of examRows) {
-                let name = row.querySelector('.sim-name').value || "Materia Ignóta";
+                let name = row.querySelector('.sim-name').value || "Materia";
                 let cfu = parseInt(row.querySelector('.sim-cfu').value);
-                let diff = parseInt(row.querySelector('.sim-diff').value); // 3=Facile, 2=Medio, 1=Difficile
+                let diff = parseInt(row.querySelector('.sim-diff').value); 
                 
-                if(!cfu || cfu < 1) return alert("Assicurati di aver inserito i CFU per tutti gli esami.");
-                missingExams.push({name, cfu, diff, suggested: 18}); // Partiamo dando 18 a tutti
+                if(!cfu || cfu < 1) return alert("Assicurati di aver inserito i CFU per tutti gli esami mancanti.");
+                missingExams.push({name, cfu, diff, suggested: 18}); 
             }
 
-            // Dati attuali
-            let currentPoints = exams.reduce((acc, e) => acc + (e.grade * e.cfu), 0);
-            let currentCFU = exams.reduce((acc, e) => acc + e.cfu, 0);
+            let currentScore = 0, targetScore = 0, minScore = 0, maxScore = 0;
+            let finalDivisor = 0; // Sarà il numero totale di esami (se aritmetica) o totale CFU (se ponderata)
 
-            // Dati simulazione
-            let missingCFU = missingExams.reduce((acc, e) => acc + e.cfu, 0);
-            let finalCFU = currentCFU + missingCFU;
-            let targetPoints = target * finalCFU;
-            let pointsNeededFromMissing = targetPoints - currentPoints;
+            if (isWeighted) {
+                let currentCFU = exams.reduce((acc, e) => acc + e.cfu, 0);
+                let missingCFU = missingExams.reduce((acc, e) => acc + e.cfu, 0);
+                finalDivisor = currentCFU + missingCFU;
+                
+                currentScore = exams.reduce((acc, e) => acc + (e.grade * e.cfu), 0);
+                targetScore = target * finalDivisor;
+                minScore = missingExams.reduce((acc, e) => acc + (18 * e.cfu), 0);
+                maxScore = missingExams.reduce((acc, e) => acc + (30 * e.cfu), 0);
+            } else {
+                finalDivisor = exams.length + missingExams.length;
+                
+                currentScore = exams.reduce((acc, e) => acc + e.grade, 0);
+                targetScore = target * finalDivisor;
+                minScore = missingExams.length * 18;
+                maxScore = missingExams.length * 30;
+            }
 
-            let minPossible = missingExams.reduce((acc, e) => acc + (18 * e.cfu), 0);
-            let maxPossible = missingExams.reduce((acc, e) => acc + (30 * e.cfu), 0);
-
+            let pointsNeeded = targetScore - currentScore;
             let resultsDiv = document.getElementById('sim-results');
 
-            if(pointsNeededFromMissing > maxPossible) {
+            if(pointsNeeded > maxScore) {
                 resultsDiv.innerHTML = `<div class="alert alert-danger">Impossibile! Dovresti prendere più di 30 in tutti gli esami per arrivare a ${target}.</div>`;
                 return;
             }
 
-            if(pointsNeededFromMissing <= minPossible) {
+            if(pointsNeeded <= minScore) {
                 resultsDiv.innerHTML = `<div class="alert alert-success">Ottime notizie! Ti basta prendere 18 in tutti gli esami per raggiungere o superare ${target}.</div>`;
                 return;
             }
 
             // Algoritmo di Distribuzione Intelligente
-            let simPoints = minPossible;
-            while(simPoints < pointsNeededFromMissing) {
+            let simScore = minScore;
+            
+            while(simScore < pointsNeeded) {
                 let bestExam = null;
-                let bestScore = -1;
+                let bestScoreValue = -1;
 
-                // Cerca l'esame migliore a cui dare 1 punto in più
                 for(let ex of missingExams) {
                     if(ex.suggested < 30) {
-                        // Più è facile (diff alta) e più è lontano da 30, maggiore è il punteggio per prendere un voto in più
-                        let score = (30 - ex.suggested) * ex.diff; 
-                        if(score > bestScore) {
-                            bestScore = score;
+                        let heuristicScore = (30 - ex.suggested) * ex.diff; 
+                        if(heuristicScore > bestScoreValue) {
+                            bestScoreValue = heuristicScore;
                             bestExam = ex;
                         }
                     }
                 }
 
-                if(!bestExam) break; // Sicurezza per evitare loop infiniti
-                
+                if(!bestExam) break; 
                 bestExam.suggested++;
-                simPoints += bestExam.cfu;
+                simScore += isWeighted ? bestExam.cfu : 1; 
             }
 
             // Stampa Risultati
-            let finalAvgSimulated = ((currentPoints + simPoints) / finalCFU).toFixed(2);
+            let finalAvgSimulated = ((currentScore + simScore) / finalDivisor).toFixed(2);
+            let tipoMediaStr = isWeighted ? "Ponderata" : "Aritmetica";
+            
             let html = `<div class="sim-box" style="margin-top:10px; border: 2px solid var(--primary);"><h3 style="margin-top:0;">Voti Suggeriti:</h3>`;
             
             missingExams.forEach(ex => {
@@ -598,7 +668,7 @@
             });
 
             html += `<div style="text-align:center; margin-top:15px; font-weight:bold; color:var(--text-main);">
-                        Così otterrai una media di <span style="color:var(--primary); font-size:1.2rem;">${finalAvgSimulated}</span>
+                        Così otterrai una Media ${tipoMediaStr} di <span style="color:var(--primary); font-size:1.2rem;">${finalAvgSimulated}</span>
                      </div></div>`;
             
             resultsDiv.innerHTML = html;
