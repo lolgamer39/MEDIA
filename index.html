@@ -1,1 +1,513 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Media Esami</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --primary: #4299e1;
+            --danger: #e53e3e;
+            --warning: #ed8936;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
 
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        header {
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        /* --- CERCHIO MEDIA --- */
+        .dashboard {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        #display-container {
+            width: 220px;
+            height: 220px;
+            background-color: var(--card-bg);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        #display-container:active {
+            transform: scale(0.95);
+        }
+
+        #media-voto {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        #media-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        /* Indicatori Swipe */
+        .swipe-indicators {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #cbd5e0;
+            transition: background-color 0.3s;
+        }
+
+        .dot.active {
+            background-color: var(--primary);
+            width: 12px;
+            border-radius: 6px;
+        }
+
+        /* --- PULSANTI AZIONE --- */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            width: 90%;
+            max-width: 400px;
+            justify-content: center;
+        }
+
+        .btn-action {
+            flex: 1;
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: none;
+            padding: 15px 5px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .btn-action i {
+            font-size: 1.2rem;
+            font-style: normal;
+        }
+
+        .btn-action.active-edit { background-color: var(--warning); color: white; }
+        .btn-action.active-delete { background-color: var(--danger); color: white; }
+
+        .btn-action:active { transform: translateY(2px); box-shadow: none; }
+
+        /* --- LISTA ESAMI --- */
+        .exam-list {
+            width: 90%;
+            max-width: 500px;
+            margin-top: 30px;
+            padding-bottom: 50px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .exam-card {
+            background: var(--card-bg);
+            padding: 16px 20px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .exam-info h4 { margin: 0; font-size: 1.1rem; color: var(--text-main); }
+        .exam-info p { margin: 4px 0 0; font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+
+        .exam-grade {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Bottoni interni alla card (nascosti di default) */
+        .card-action-btn {
+            display: none;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: white;
+            transition: transform 0.2s;
+        }
+        .card-action-btn:active { transform: scale(0.9); }
+        .btn-edit-card { background-color: var(--warning); }
+        .btn-delete-card { background-color: var(--danger); }
+
+        /* --- MODALI --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 24px;
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-content h3 { margin-top: 0; color: var(--text-main); }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-sizing: border-box;
+            font-size: 1rem;
+            background-color: #f7fafc;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #fff;
+        }
+
+        .modal-btn-save {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        .modal-btn-cancel {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            margin-top: 15px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header>I Miei Esami</header>
+
+    <div class="dashboard">
+        <div id="display-container">
+            <div id="media-voto">0.0</div>
+            <div id="media-label">Media Ponderata</div>
+        </div>
+        <div class="swipe-indicators">
+            <div class="dot active" id="dot-ponderata"></div>
+            <div class="dot" id="dot-aritmetica"></div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn-action" onclick="openModal('addModal')">
+            <i>➕</i> Aggiungi
+        </button>
+        <button class="btn-action" id="btn-toggle-edit" onclick="toggleMode('edit')">
+            <i>✏️</i> Modifica
+        </button>
+        <button class="btn-action" id="btn-toggle-delete" onclick="toggleMode('delete')">
+            <i>🗑️</i> Elimina
+        </button>
+    </div>
+
+    <div class="exam-list" id="main-exam-list">
+        </div>
+
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-title">Nuovo Esame</h3>
+            <input type="text" id="nameInput" placeholder="Nome Materia">
+            <input type="number" id="gradeInput" placeholder="Voto (es. 30)">
+            <input type="number" id="cfuInput" placeholder="CFU (es. 6)">
+            <button class="modal-btn-save" onclick="saveExam()">SALVA</button>
+            <button class="modal-btn-cancel" onclick="closeModal('addModal')">Annulla</button>
+        </div>
+    </div>
+
+    <script>
+        let exams = JSON.parse(localStorage.getItem('exams')) || [];
+        let currentMode = 'ponderata'; 
+        let listMode = 'normal'; // 'normal', 'edit', 'delete'
+        let editingIndex = null; // Memorizza quale esame stiamo modificando
+
+        function updateUI() {
+            renderExams();
+            calculateMedia();
+            localStorage.setItem('exams', JSON.stringify(exams));
+        }
+
+        function calculateMedia() {
+            if (exams.length === 0) {
+                document.getElementById('media-voto').innerText = "0.0";
+                return;
+            }
+
+            if (currentMode === 'ponderata') {
+                let totalPoints = 0;
+                let totalCFU = 0;
+                exams.forEach(e => {
+                    totalPoints += (e.grade * e.cfu);
+                    totalCFU += parseInt(e.cfu);
+                });
+                let res = totalPoints / totalCFU;
+                document.getElementById('media-voto').innerText = res.toFixed(2);
+                document.getElementById('media-label').innerText = "Media Ponderata";
+                document.getElementById('dot-ponderata').classList.add('active');
+                document.getElementById('dot-aritmetica').classList.remove('active');
+            } else {
+                let sum = exams.reduce((a, b) => a + parseInt(b.grade), 0);
+                let res = sum / exams.length;
+                document.getElementById('media-voto').innerText = res.toFixed(2);
+                document.getElementById('media-label').innerText = "Media Aritmetica";
+                document.getElementById('dot-aritmetica').classList.add('active');
+                document.getElementById('dot-ponderata').classList.remove('active');
+            }
+        }
+
+        function toggleMedia() {
+            currentMode = (currentMode === 'ponderata') ? 'aritmetica' : 'ponderata';
+            
+            // Piccola animazione di rimbalzo
+            const circle = document.getElementById('display-container');
+            circle.style.transform = 'scale(0.9)';
+            setTimeout(() => { circle.style.transform = 'scale(1)'; }, 150);
+            
+            calculateMedia();
+        }
+
+        function saveExam() {
+            const name = document.getElementById('nameInput').value.trim();
+            const grade = parseInt(document.getElementById('gradeInput').value);
+            const cfu = parseInt(document.getElementById('cfuInput').value);
+
+            if(name && grade && cfu && grade >= 18 && grade <= 32 && cfu > 0) {
+                if (editingIndex !== null) {
+                    // Aggiorna esame esistente
+                    exams[editingIndex] = {name, grade, cfu};
+                    editingIndex = null;
+                } else {
+                    // Aggiungi nuovo esame
+                    exams.push({name, grade, cfu});
+                }
+                closeModal('addModal');
+                updateUI();
+            } else {
+                alert("Inserisci dati validi. Voto tra 18 e 32, e CFU maggiori di 0.");
+            }
+        }
+
+        function toggleMode(mode) {
+            // Se clicco sullo stesso bottone, torno in modalità normale
+            if (listMode === mode) {
+                listMode = 'normal';
+            } else {
+                listMode = mode;
+            }
+
+            // Aggiorno la grafica dei bottoni
+            document.getElementById('btn-toggle-edit').classList.toggle('active-edit', listMode === 'edit');
+            document.getElementById('btn-toggle-delete').classList.toggle('active-delete', listMode === 'delete');
+
+            renderExams();
+        }
+
+        function renderExams() {
+            const list = document.getElementById('main-exam-list');
+            list.innerHTML = "";
+            
+            if(exams.length === 0) {
+                list.innerHTML = "<p style='text-align:center; color: var(--text-muted);'>Nessun esame inserito. Clicca su Aggiungi!</p>";
+                return;
+            }
+
+            exams.forEach((e, index) => {
+                const card = document.createElement('div');
+                card.className = "exam-card";
+                
+                let actionHTML = `<div class="exam-grade">${e.grade}</div>`; // Vista normale
+                
+                if (listMode === 'edit') {
+                    actionHTML = `<button class="card-action-btn btn-edit-card" style="display:block;" onclick="openEditModal(${index})">✏️</button>`;
+                } else if (listMode === 'delete') {
+                    actionHTML = `<button class="card-action-btn btn-delete-card" style="display:block;" onclick="deleteExam(${index})">🗑️</button>`;
+                }
+
+                card.innerHTML = `
+                    <div class="exam-info">
+                        <h4>${e.name}</h4>
+                        <p>${e.cfu} CFU</p>
+                    </div>
+                    ${actionHTML}
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function openEditModal(index) {
+            editingIndex = index;
+            const exam = exams[index];
+            
+            document.getElementById('modal-title').innerText = "Modifica Esame";
+            document.getElementById('nameInput').value = exam.name;
+            document.getElementById('gradeInput').value = exam.grade;
+            document.getElementById('cfuInput').value = exam.cfu;
+            
+            openModal('addModal');
+            // Resetto la modalità dopo aver cliccato
+            toggleMode('normal'); 
+        }
+
+        function deleteExam(index) {
+            if(confirm(`Sei sicuro di voler eliminare "${exams[index].name}"?`)) {
+                exams.splice(index, 1);
+                updateUI();
+            }
+        }
+
+        function openModal(id) { 
+            const modal = document.getElementById(id);
+            modal.style.display = 'flex';
+            // Piccola attesa per far partire la transizione CSS
+            setTimeout(() => modal.classList.add('show'), 10);
+            
+            if(id === 'addModal' && editingIndex === null) {
+                document.getElementById('modal-title').innerText = "Nuovo Esame";
+                clearInputs();
+            }
+        }
+        
+        function closeModal(id) { 
+            const modal = document.getElementById(id);
+            modal.classList.remove('show');
+            setTimeout(() => { modal.style.display = 'none'; editingIndex = null; }, 300);
+        }
+
+        function clearInputs() {
+            document.getElementById('nameInput').value = "";
+            document.getElementById('gradeInput').value = "";
+            document.getElementById('cfuInput').value = "";
+        }
+
+        // --- Logica Swipe Reale ---
+        let touchstartX = 0;
+        let touchstartY = 0;
+        let touchendX = 0;
+        let touchendY = 0;
+        
+        const slider = document.getElementById('display-container');
+        
+        slider.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+            touchstartY = e.changedTouches[0].screenY;
+        }, {passive: true});
+        
+        slider.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            touchendY = e.changedTouches[0].screenY;
+            handleSwipe();
+        }, {passive: true});
+
+        function handleSwipe() {
+            // Calcolo la distanza dello swipe su asse X e Y
+            let diffX = Math.abs(touchendX - touchstartX);
+            let diffY = Math.abs(touchendY - touchstartY);
+
+            // Verifico che sia uno swipe orizzontale (diffX > diffY) e lungo almeno 40px
+            if (diffX > diffY && diffX > 40) {
+                toggleMedia();
+            } else if (diffX === 0 && diffY === 0) {
+                // È stato un semplice "tap" (click)
+                toggleMedia();
+            }
+        }
+
+        // Init
+        updateUI();
+    </script>
+</body>
+</html>
