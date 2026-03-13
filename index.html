@@ -11,6 +11,8 @@
             --text-main: #2d3748;
             --text-muted: #718096;
             --primary: #4299e1;
+            --primary-dark: #3182ce;
+            --success: #48bb78;
             --danger: #e53e3e;
             --warning: #ed8936;
             --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -40,6 +42,20 @@
             color: var(--text-main);
         }
 
+        /* --- VISTE (Main e Simulatore) --- */
+        #main-view, #simulator-view {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
         /* --- CERCHIO MEDIA --- */
         .dashboard {
             display: flex;
@@ -63,9 +79,7 @@
             transition: transform 0.2s ease;
         }
 
-        #display-container:active {
-            transform: scale(0.95);
-        }
+        #display-container:active { transform: scale(0.95); }
 
         #media-voto {
             font-size: 3.5rem;
@@ -83,7 +97,6 @@
             font-weight: 600;
         }
 
-        /* Indicatori Swipe */
         .swipe-indicators {
             display: flex;
             gap: 8px;
@@ -95,7 +108,7 @@
             height: 8px;
             border-radius: 50%;
             background-color: #cbd5e0;
-            transition: background-color 0.3s;
+            transition: all 0.3s;
         }
 
         .dot.active {
@@ -107,7 +120,8 @@
         /* --- PULSANTI AZIONE --- */
         .action-buttons {
             display: flex;
-            gap: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
             margin-top: 30px;
             width: 90%;
             max-width: 400px;
@@ -115,7 +129,7 @@
         }
 
         .btn-action {
-            flex: 1;
+            flex: 1 1 45%;
             background-color: var(--card-bg);
             color: var(--text-main);
             border: none;
@@ -132,21 +146,16 @@
             transition: all 0.2s;
         }
 
-        .btn-action i {
-            font-size: 1.2rem;
-            font-style: normal;
-        }
-
+        .btn-action i { font-size: 1.2rem; font-style: normal; }
         .btn-action.active-edit { background-color: var(--warning); color: white; }
         .btn-action.active-delete { background-color: var(--danger); color: white; }
-
         .btn-action:active { transform: translateY(2px); box-shadow: none; }
 
         /* --- LISTA ESAMI --- */
         .exam-list {
             width: 90%;
             max-width: 500px;
-            margin-top: 30px;
+            margin-top: 20px;
             padding-bottom: 50px;
             display: flex;
             flex-direction: column;
@@ -166,14 +175,8 @@
 
         .exam-info h4 { margin: 0; font-size: 1.1rem; color: var(--text-main); }
         .exam-info p { margin: 4px 0 0; font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
+        .exam-grade { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
 
-        .exam-grade {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: var(--primary);
-        }
-
-        /* Bottoni interni alla card (nascosti di default) */
         .card-action-btn {
             display: none;
             border: none;
@@ -189,44 +192,8 @@
         .btn-edit-card { background-color: var(--warning); }
         .btn-delete-card { background-color: var(--danger); }
 
-        /* --- MODALI --- */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.4);
-            backdrop-filter: blur(4px);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .modal.show {
-            display: flex;
-            opacity: 1;
-        }
-
-        .modal-content {
-            background: var(--card-bg);
-            padding: 25px;
-            border-radius: 24px;
-            width: 85%;
-            max-width: 350px;
-            text-align: center;
-            box-shadow: var(--shadow-lg);
-            transform: translateY(20px);
-            transition: transform 0.3s;
-        }
-
-        .modal.show .modal-content {
-            transform: translateY(0);
-        }
-
-        .modal-content h3 { margin-top: 0; color: var(--text-main); }
-
-        input {
+        /* --- STILI INPUT E BOTTONI STANDARD --- */
+        input, select {
             width: 100%;
             padding: 14px;
             margin: 8px 0;
@@ -238,13 +205,13 @@
             transition: border-color 0.2s;
         }
 
-        input:focus {
+        input:focus, select:focus {
             outline: none;
             border-color: var(--primary);
             background-color: #fff;
         }
 
-        .modal-btn-save {
+        .btn-primary {
             background-color: var(--primary);
             color: white;
             border: none;
@@ -257,7 +224,7 @@
             cursor: pointer;
         }
 
-        .modal-btn-cancel {
+        .btn-secondary {
             background: none;
             border: none;
             color: var(--text-muted);
@@ -266,37 +233,119 @@
             cursor: pointer;
             text-decoration: underline;
         }
+
+        /* --- SIMULATORE --- */
+        .sim-box {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 500px;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+
+        .sim-exam-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+            background: #f7fafc;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .sim-exam-row input, .sim-exam-row select {
+            margin: 0; padding: 10px; font-size: 0.9rem;
+        }
+
+        .sim-remove-btn {
+            background: none; border: none; color: var(--danger); font-size: 1.2rem; cursor: pointer;
+        }
+
+        .alert {
+            padding: 15px; border-radius: 12px; margin-top: 15px; font-weight: bold; text-align: center;
+        }
+        .alert-danger { background: #fed7d7; color: #9b2c2c; }
+        .alert-success { background: #c6f6d5; color: #276749; }
+
+        /* --- MODALI --- */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+            justify-content: center; align-items: center; z-index: 1000;
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .modal.show { display: flex; opacity: 1; }
+        .modal-content {
+            background: var(--card-bg); padding: 25px; border-radius: 24px;
+            width: 85%; max-width: 350px; text-align: center;
+            box-shadow: var(--shadow-lg); transform: translateY(20px); transition: transform 0.3s;
+        }
+        .modal.show .modal-content { transform: translateY(0); }
+        .modal-content h3 { margin-top: 0; color: var(--text-main); }
     </style>
 </head>
 <body>
 
     <header>I Miei Esami</header>
 
-    <div class="dashboard">
-        <div id="display-container">
-            <div id="media-voto">0.0</div>
-            <div id="media-label">Media Ponderata</div>
+    <div id="main-view">
+        <div class="dashboard">
+            <div id="display-container">
+                <div id="media-voto">0.0</div>
+                <div id="media-label">Media Ponderata</div>
+            </div>
+            <div class="swipe-indicators">
+                <div class="dot active" id="dot-ponderata"></div>
+                <div class="dot" id="dot-aritmetica"></div>
+            </div>
         </div>
-        <div class="swipe-indicators">
-            <div class="dot active" id="dot-ponderata"></div>
-            <div class="dot" id="dot-aritmetica"></div>
+
+        <div class="action-buttons">
+            <button class="btn-action" onclick="openModal('addModal')">
+                <i>➕</i> Aggiungi
+            </button>
+            <button class="btn-action" id="btn-toggle-edit" onclick="toggleMode('edit')">
+                <i>✏️</i> Modifica
+            </button>
+            <button class="btn-action" id="btn-toggle-delete" onclick="toggleMode('delete')">
+                <i>🗑️</i> Elimina
+            </button>
+            <button class="btn-action" onclick="openSimulator()">
+                <i>🎯</i> Calcola
+            </button>
         </div>
+
+        <div class="exam-list" id="main-exam-list"></div>
     </div>
 
-    <div class="action-buttons">
-        <button class="btn-action" onclick="openModal('addModal')">
-            <i>➕</i> Aggiungi
-        </button>
-        <button class="btn-action" id="btn-toggle-edit" onclick="toggleMode('edit')">
-            <i>✏️</i> Modifica
-        </button>
-        <button class="btn-action" id="btn-toggle-delete" onclick="toggleMode('delete')">
-            <i>🗑️</i> Elimina
-        </button>
-    </div>
-
-    <div class="exam-list" id="main-exam-list">
+    <div id="simulator-view" style="display: none;">
+        <h2 style="margin-top: 0;">Simulatore Obiettivo</h2>
+        
+        <div class="sim-box">
+            <label style="font-weight: bold; color: var(--text-muted); font-size: 0.9rem;">MEDIA CHE VUOI RAGGIUNGERE:</label>
+            <input type="number" id="sim-target" placeholder="es. 27.5" step="0.1" style="font-size: 1.5rem; font-weight:bold; text-align:center; color: var(--primary);">
         </div>
+
+        <div class="sim-box" style="padding-bottom: 5px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+                <label style="font-weight: bold; color: var(--text-muted); font-size: 0.9rem;">ESAMI MANCANTI:</label>
+                <button onclick="addSimRow()" style="background:var(--primary); color:white; border:none; border-radius:50%; width:30px; height:30px; cursor:pointer;">+</button>
+            </div>
+            <div id="sim-exams-container">
+                </div>
+        </div>
+
+        <div style="width: 90%; max-width: 500px;">
+            <button class="btn-primary" onclick="calculateSimulation()">Calcola Voti Necessari</button>
+            <button class="btn-secondary" style="width: 100%;" onclick="closeSimulator()">Torna indietro</button>
+        </div>
+
+        <div id="sim-results" style="width: 90%; max-width: 500px; margin-top: 20px; padding-bottom: 50px;"></div>
+    </div>
 
     <div id="addModal" class="modal">
         <div class="modal-content">
@@ -304,17 +353,18 @@
             <input type="text" id="nameInput" placeholder="Nome Materia">
             <input type="number" id="gradeInput" placeholder="Voto (es. 30)">
             <input type="number" id="cfuInput" placeholder="CFU (es. 6)">
-            <button class="modal-btn-save" onclick="saveExam()">SALVA</button>
-            <button class="modal-btn-cancel" onclick="closeModal('addModal')">Annulla</button>
+            <button class="btn-primary" onclick="saveExam()">SALVA</button>
+            <button class="btn-secondary" onclick="closeModal('addModal')">Annulla</button>
         </div>
     </div>
 
     <script>
         let exams = JSON.parse(localStorage.getItem('exams')) || [];
         let currentMode = 'ponderata'; 
-        let listMode = 'normal'; // 'normal', 'edit', 'delete'
-        let editingIndex = null; // Memorizza quale esame stiamo modificando
+        let listMode = 'normal';
+        let editingIndex = null;
 
+        // --- CORE LOGIC ---
         function updateUI() {
             renderExams();
             calculateMedia();
@@ -328,21 +378,15 @@
             }
 
             if (currentMode === 'ponderata') {
-                let totalPoints = 0;
-                let totalCFU = 0;
-                exams.forEach(e => {
-                    totalPoints += (e.grade * e.cfu);
-                    totalCFU += parseInt(e.cfu);
-                });
-                let res = totalPoints / totalCFU;
-                document.getElementById('media-voto').innerText = res.toFixed(2);
+                let totalPoints = 0, totalCFU = 0;
+                exams.forEach(e => { totalPoints += (e.grade * e.cfu); totalCFU += parseInt(e.cfu); });
+                document.getElementById('media-voto').innerText = (totalPoints / totalCFU).toFixed(2);
                 document.getElementById('media-label').innerText = "Media Ponderata";
                 document.getElementById('dot-ponderata').classList.add('active');
                 document.getElementById('dot-aritmetica').classList.remove('active');
             } else {
                 let sum = exams.reduce((a, b) => a + parseInt(b.grade), 0);
-                let res = sum / exams.length;
-                document.getElementById('media-voto').innerText = res.toFixed(2);
+                document.getElementById('media-voto').innerText = (sum / exams.length).toFixed(2);
                 document.getElementById('media-label').innerText = "Media Aritmetica";
                 document.getElementById('dot-aritmetica').classList.add('active');
                 document.getElementById('dot-ponderata').classList.remove('active');
@@ -351,12 +395,9 @@
 
         function toggleMedia() {
             currentMode = (currentMode === 'ponderata') ? 'aritmetica' : 'ponderata';
-            
-            // Piccola animazione di rimbalzo
             const circle = document.getElementById('display-container');
             circle.style.transform = 'scale(0.9)';
             setTimeout(() => { circle.style.transform = 'scale(1)'; }, 150);
-            
             calculateMedia();
         }
 
@@ -366,62 +407,36 @@
             const cfu = parseInt(document.getElementById('cfuInput').value);
 
             if(name && grade && cfu && grade >= 18 && grade <= 32 && cfu > 0) {
-                if (editingIndex !== null) {
-                    // Aggiorna esame esistente
-                    exams[editingIndex] = {name, grade, cfu};
-                    editingIndex = null;
-                } else {
-                    // Aggiungi nuovo esame
-                    exams.push({name, grade, cfu});
-                }
+                if (editingIndex !== null) { exams[editingIndex] = {name, grade, cfu}; editingIndex = null; } 
+                else { exams.push({name, grade, cfu}); }
                 closeModal('addModal');
                 updateUI();
-            } else {
-                alert("Inserisci dati validi. Voto tra 18 e 32, e CFU maggiori di 0.");
-            }
+            } else { alert("Inserisci dati validi. Voto tra 18 e 30, e CFU maggiori di 0."); }
         }
 
         function toggleMode(mode) {
-            // Se clicco sullo stesso bottone, torno in modalità normale
-            if (listMode === mode) {
-                listMode = 'normal';
-            } else {
-                listMode = mode;
-            }
-
-            // Aggiorno la grafica dei bottoni
+            listMode = (listMode === mode) ? 'normal' : mode;
             document.getElementById('btn-toggle-edit').classList.toggle('active-edit', listMode === 'edit');
             document.getElementById('btn-toggle-delete').classList.toggle('active-delete', listMode === 'delete');
-
             renderExams();
         }
 
         function renderExams() {
             const list = document.getElementById('main-exam-list');
             list.innerHTML = "";
-            
             if(exams.length === 0) {
-                list.innerHTML = "<p style='text-align:center; color: var(--text-muted);'>Nessun esame inserito. Clicca su Aggiungi!</p>";
-                return;
+                list.innerHTML = "<p style='text-align:center; color: var(--text-muted);'>Nessun esame inserito.</p>"; return;
             }
 
             exams.forEach((e, index) => {
                 const card = document.createElement('div');
                 card.className = "exam-card";
-                
-                let actionHTML = `<div class="exam-grade">${e.grade}</div>`; // Vista normale
-                
-                if (listMode === 'edit') {
-                    actionHTML = `<button class="card-action-btn btn-edit-card" style="display:block;" onclick="openEditModal(${index})">✏️</button>`;
-                } else if (listMode === 'delete') {
-                    actionHTML = `<button class="card-action-btn btn-delete-card" style="display:block;" onclick="deleteExam(${index})">🗑️</button>`;
-                }
+                let actionHTML = `<div class="exam-grade">${e.grade}</div>`;
+                if (listMode === 'edit') actionHTML = `<button class="card-action-btn btn-edit-card" style="display:block;" onclick="openEditModal(${index})">✏️</button>`;
+                else if (listMode === 'delete') actionHTML = `<button class="card-action-btn btn-delete-card" style="display:block;" onclick="deleteExam(${index})">🗑️</button>`;
 
                 card.innerHTML = `
-                    <div class="exam-info">
-                        <h4>${e.name}</h4>
-                        <p>${e.cfu} CFU</p>
-                    </div>
+                    <div class="exam-info"><h4>${e.name}</h4><p>${e.cfu} CFU</p></div>
                     ${actionHTML}
                 `;
                 list.appendChild(card);
@@ -430,80 +445,163 @@
 
         function openEditModal(index) {
             editingIndex = index;
-            const exam = exams[index];
-            
             document.getElementById('modal-title').innerText = "Modifica Esame";
-            document.getElementById('nameInput').value = exam.name;
-            document.getElementById('gradeInput').value = exam.grade;
-            document.getElementById('cfuInput').value = exam.cfu;
-            
+            document.getElementById('nameInput').value = exams[index].name;
+            document.getElementById('gradeInput').value = exams[index].grade;
+            document.getElementById('cfuInput').value = exams[index].cfu;
             openModal('addModal');
-            // Resetto la modalità dopo aver cliccato
             toggleMode('normal'); 
         }
 
         function deleteExam(index) {
-            if(confirm(`Sei sicuro di voler eliminare "${exams[index].name}"?`)) {
-                exams.splice(index, 1);
-                updateUI();
-            }
+            if(confirm(`Eliminare "${exams[index].name}"?`)) { exams.splice(index, 1); updateUI(); }
         }
 
+        // --- MODALI E SWIPE ---
         function openModal(id) { 
             const modal = document.getElementById(id);
             modal.style.display = 'flex';
-            // Piccola attesa per far partire la transizione CSS
             setTimeout(() => modal.classList.add('show'), 10);
-            
             if(id === 'addModal' && editingIndex === null) {
                 document.getElementById('modal-title').innerText = "Nuovo Esame";
-                clearInputs();
+                document.getElementById('nameInput').value = "";
+                document.getElementById('gradeInput').value = "";
+                document.getElementById('cfuInput').value = "";
             }
         }
-        
         function closeModal(id) { 
             const modal = document.getElementById(id);
             modal.classList.remove('show');
             setTimeout(() => { modal.style.display = 'none'; editingIndex = null; }, 300);
         }
 
-        function clearInputs() {
-            document.getElementById('nameInput').value = "";
-            document.getElementById('gradeInput').value = "";
-            document.getElementById('cfuInput').value = "";
+        let touchstartX = 0, touchstartY = 0, touchendX = 0, touchendY = 0;
+        const slider = document.getElementById('display-container');
+        slider.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; touchstartY = e.changedTouches[0].screenY; }, {passive: true});
+        slider.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX; touchendY = e.changedTouches[0].screenY;
+            let diffX = Math.abs(touchendX - touchstartX), diffY = Math.abs(touchendY - touchstartY);
+            if ((diffX > diffY && diffX > 40) || (diffX === 0 && diffY === 0)) toggleMedia();
+        }, {passive: true});
+
+        // --- LOGICA SIMULATORE ---
+        function openSimulator() {
+            document.getElementById('main-view').style.display = 'none';
+            document.getElementById('simulator-view').style.display = 'flex';
+            if(document.querySelectorAll('.sim-exam-row').length === 0) addSimRow(); // Aggiunge una riga di default
+            document.getElementById('sim-results').innerHTML = ''; // Pulisce risultati vecchi
         }
 
-        // --- Logica Swipe Reale ---
-        let touchstartX = 0;
-        let touchstartY = 0;
-        let touchendX = 0;
-        let touchendY = 0;
-        
-        const slider = document.getElementById('display-container');
-        
-        slider.addEventListener('touchstart', e => {
-            touchstartX = e.changedTouches[0].screenX;
-            touchstartY = e.changedTouches[0].screenY;
-        }, {passive: true});
-        
-        slider.addEventListener('touchend', e => {
-            touchendX = e.changedTouches[0].screenX;
-            touchendY = e.changedTouches[0].screenY;
-            handleSwipe();
-        }, {passive: true});
+        function closeSimulator() {
+            document.getElementById('simulator-view').style.display = 'none';
+            document.getElementById('main-view').style.display = 'flex';
+        }
 
-        function handleSwipe() {
-            // Calcolo la distanza dello swipe su asse X e Y
-            let diffX = Math.abs(touchendX - touchstartX);
-            let diffY = Math.abs(touchendY - touchstartY);
+        function addSimRow() {
+            const container = document.getElementById('sim-exams-container');
+            const row = document.createElement('div');
+            row.className = 'sim-exam-row';
+            row.innerHTML = `
+                <input type="text" class="sim-name" placeholder="Nome" style="flex:2;">
+                <input type="number" class="sim-cfu" placeholder="CFU" style="flex:1;">
+                <select class="sim-diff" style="flex:1.5;">
+                    <option value="3">Facile</option>
+                    <option value="2" selected>Medio</option>
+                    <option value="1">Difficile</option>
+                </select>
+                <button class="sim-remove-btn" onclick="this.parentElement.remove()">✖</button>
+            `;
+            container.appendChild(row);
+        }
 
-            // Verifico che sia uno swipe orizzontale (diffX > diffY) e lungo almeno 40px
-            if (diffX > diffY && diffX > 40) {
-                toggleMedia();
-            } else if (diffX === 0 && diffY === 0) {
-                // È stato un semplice "tap" (click)
-                toggleMedia();
+        function calculateSimulation() {
+            const target = parseFloat(document.getElementById('sim-target').value);
+            if(!target || target < 18 || target > 30) return alert("Inserisci una media obiettivo tra 18 e 30.");
+
+            const examRows = document.querySelectorAll('.sim-exam-row');
+            if(examRows.length === 0) return alert("Aggiungi almeno un esame mancante col tasto +");
+
+            let missingExams = [];
+            for(let row of examRows) {
+                let name = row.querySelector('.sim-name').value || "Materia Ignóta";
+                let cfu = parseInt(row.querySelector('.sim-cfu').value);
+                let diff = parseInt(row.querySelector('.sim-diff').value); // 3=Facile, 2=Medio, 1=Difficile
+                
+                if(!cfu || cfu < 1) return alert("Assicurati di aver inserito i CFU per tutti gli esami.");
+                missingExams.push({name, cfu, diff, suggested: 18}); // Partiamo dando 18 a tutti
             }
+
+            // Dati attuali
+            let currentPoints = exams.reduce((acc, e) => acc + (e.grade * e.cfu), 0);
+            let currentCFU = exams.reduce((acc, e) => acc + e.cfu, 0);
+
+            // Dati simulazione
+            let missingCFU = missingExams.reduce((acc, e) => acc + e.cfu, 0);
+            let finalCFU = currentCFU + missingCFU;
+            let targetPoints = target * finalCFU;
+            let pointsNeededFromMissing = targetPoints - currentPoints;
+
+            let minPossible = missingExams.reduce((acc, e) => acc + (18 * e.cfu), 0);
+            let maxPossible = missingExams.reduce((acc, e) => acc + (30 * e.cfu), 0);
+
+            let resultsDiv = document.getElementById('sim-results');
+
+            if(pointsNeededFromMissing > maxPossible) {
+                resultsDiv.innerHTML = `<div class="alert alert-danger">Impossibile! Dovresti prendere più di 30 in tutti gli esami per arrivare a ${target}.</div>`;
+                return;
+            }
+
+            if(pointsNeededFromMissing <= minPossible) {
+                resultsDiv.innerHTML = `<div class="alert alert-success">Ottime notizie! Ti basta prendere 18 in tutti gli esami per raggiungere o superare ${target}.</div>`;
+                return;
+            }
+
+            // Algoritmo di Distribuzione Intelligente
+            let simPoints = minPossible;
+            while(simPoints < pointsNeededFromMissing) {
+                let bestExam = null;
+                let bestScore = -1;
+
+                // Cerca l'esame migliore a cui dare 1 punto in più
+                for(let ex of missingExams) {
+                    if(ex.suggested < 30) {
+                        // Più è facile (diff alta) e più è lontano da 30, maggiore è il punteggio per prendere un voto in più
+                        let score = (30 - ex.suggested) * ex.diff; 
+                        if(score > bestScore) {
+                            bestScore = score;
+                            bestExam = ex;
+                        }
+                    }
+                }
+
+                if(!bestExam) break; // Sicurezza per evitare loop infiniti
+                
+                bestExam.suggested++;
+                simPoints += bestExam.cfu;
+            }
+
+            // Stampa Risultati
+            let finalAvgSimulated = ((currentPoints + simPoints) / finalCFU).toFixed(2);
+            let html = `<div class="sim-box" style="margin-top:10px; border: 2px solid var(--primary);"><h3 style="margin-top:0;">Voti Suggeriti:</h3>`;
+            
+            missingExams.forEach(ex => {
+                let diffLabel = ex.diff === 3 ? "🟩 Facile" : (ex.diff === 2 ? "🟨 Medio" : "🟥 Difficile");
+                html += `
+                    <div class="exam-card" style="margin-bottom:10px; box-shadow:none; border: 1px solid #e2e8f0;">
+                        <div class="exam-info">
+                            <h4>${ex.name}</h4>
+                            <p>${ex.cfu} CFU • ${diffLabel}</p>
+                        </div>
+                        <div class="exam-grade">${ex.suggested}</div>
+                    </div>
+                `;
+            });
+
+            html += `<div style="text-align:center; margin-top:15px; font-weight:bold; color:var(--text-main);">
+                        Così otterrai una media di <span style="color:var(--primary); font-size:1.2rem;">${finalAvgSimulated}</span>
+                     </div></div>`;
+            
+            resultsDiv.innerHTML = html;
         }
 
         // Init
