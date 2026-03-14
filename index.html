@@ -6,16 +6,18 @@
     <title>Media Esami</title>
     <style>
         :root {
-            --bg-color: #f0f4f8; /* Colore di default, modificabile dalle impostazioni */
+            /* Variabili modificate dinamicamente dai temi JS */
+            --bg-color: #f0f4f8; 
+            --primary: #4299e1;
+            
+            /* Colori fissi */
             --card-bg: #ffffff;
             --text-main: #2d3748;
             --text-muted: #718096;
-            --primary: #4299e1;
-            --primary-dark: #3182ce;
             --success: #48bb78;
             --danger: #e53e3e;
             --warning: #ed8936;
-            --lode-color: #d69e2e; /* Colore dorato per la lode */
+            --lode-color: #d69e2e;
             --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
             --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
         }
@@ -32,7 +34,7 @@
             min-height: 100vh;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            transition: background-color 0.3s ease;
+            transition: background-color 0.4s ease;
         }
 
         header {
@@ -55,14 +57,18 @@
         .settings-btn {
             background: none;
             border: none;
-            font-size: 1.5rem;
             cursor: pointer;
             color: var(--text-muted);
-            transition: transform 0.2s;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease, color 0.3s ease;
         }
 
-        .settings-btn:active {
-            transform: rotate(45deg);
+        .settings-btn:active, .settings-btn:hover {
+            transform: rotate(90deg);
+            color: var(--primary);
         }
 
         /* --- VISTE --- */
@@ -92,7 +98,7 @@
 
         #media-voto {
             font-size: 3.5rem; font-weight: 800; color: var(--primary);
-            line-height: 1; transition: color 0.3s;
+            line-height: 1; transition: color 0.4s ease;
         }
 
         #media-label {
@@ -101,7 +107,7 @@
         }
 
         .swipe-indicators { display: flex; gap: 8px; margin-top: 20px; }
-        .dot { width: 8px; height: 8px; border-radius: 50%; background-color: #cbd5e0; transition: all 0.3s; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background-color: #cbd5e0; transition: all 0.4s ease; }
         .dot.active { background-color: var(--primary); width: 12px; border-radius: 6px; }
 
         /* --- PULSANTI AZIONE --- */
@@ -134,7 +140,7 @@
         }
         .exam-info h4 { margin: 0; font-size: 1.1rem; color: var(--text-main); }
         .exam-info p { margin: 4px 0 0; font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
-        .exam-grade { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+        .exam-grade { font-size: 1.3rem; font-weight: 700; color: var(--primary); transition: color 0.4s ease;}
         .grade-lode { color: var(--lode-color); font-weight: 800; }
 
         .card-action-btn {
@@ -146,7 +152,7 @@
         .btn-delete-card { background-color: var(--danger); }
 
         /* --- STILI INPUT E BOTTONI --- */
-        input:not([type="color"]):not([type="checkbox"]), select {
+        input:not([type="checkbox"]), select {
             width: 100%; padding: 14px; margin: 8px 0; border-radius: 12px;
             border: 1px solid #e2e8f0; box-sizing: border-box; font-size: 1rem;
             background-color: #f7fafc; transition: border-color 0.2s;
@@ -156,7 +162,7 @@
         .btn-primary {
             background-color: var(--primary); color: white; border: none; width: 100%;
             padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1rem;
-            margin-top: 15px; cursor: pointer;
+            margin-top: 15px; cursor: pointer; transition: background-color 0.4s ease;
         }
         .btn-secondary {
             background: none; border: none; color: var(--text-muted); margin-top: 15px;
@@ -168,7 +174,7 @@
             display: flex; align-items: center; justify-content: center; gap: 8px;
             margin-top: 10px; background: #f7fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0;
         }
-        .checkbox-wrapper input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--lode-color); cursor:pointer; }
+        .checkbox-wrapper input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor:pointer; }
         .checkbox-wrapper label { font-size: 0.95rem; color: var(--text-main); font-weight: 600; cursor:pointer;}
 
         /* --- SIMULATORE E IMPOSTAZIONI --- */
@@ -183,15 +189,27 @@
         .sim-exam-row input, .sim-exam-row select { margin: 0; padding: 10px; font-size: 0.9rem; }
         .sim-remove-btn { background: none; border: none; color: var(--danger); font-size: 1.2rem; cursor: pointer; }
 
-        .color-picker-container {
-            display: flex; align-items: center; gap: 15px; margin-top: 15px;
-            background: #f7fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0;
+        /* Selettore Temi */
+        .theme-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
         }
-        input[type="color"] {
-            -webkit-appearance: none; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+        
+        .theme-swatch {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.2s, border-color 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
-        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
+
+        .theme-swatch:active { transform: scale(0.9); }
+        .theme-swatch.active { border-color: var(--text-main); transform: scale(1.1); }
 
         .alert { padding: 15px; border-radius: 12px; margin-top: 15px; font-weight: bold; text-align: center; }
         .alert-danger { background: #fed7d7; color: #9b2c2c; }
@@ -217,7 +235,12 @@
 
     <header>
         <div style="width: 30px;"></div> <h1>I Miei Esami</h1>
-        <button class="settings-btn" onclick="openSettings()">⚙️</button>
+        <button class="settings-btn" onclick="openSettings()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+        </button>
     </header>
 
     <div id="main-view">
@@ -274,13 +297,17 @@
     <div id="settings-view" style="display: none;">
         <h2 style="margin-top: 0;">Impostazioni</h2>
         <div class="sim-box">
-            <h4 style="margin-top: 0; color: var(--text-main);">Colore di Sfondo App</h4>
-            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">Personalizza il colore principale dello sfondo dell'applicazione.</p>
-            <div class="color-picker-container">
-                <input type="color" id="bgColorPicker" value="#f0f4f8" onchange="changeBgColor(this.value)">
-                <span style="font-weight: 500; color: var(--text-main);">Scegli il colore</span>
+            <h4 style="margin-top: 0; color: var(--text-main); text-align: center;">Scegli il Tema dell'App</h4>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px; text-align: center;">Personalizza i colori con queste palette studiate per non affaticare la vista.</p>
+            
+            <div class="theme-selector">
+                <div class="theme-swatch" id="theme-default" style="background-color: #4299e1;" onclick="applyTheme('default')"></div>
+                <div class="theme-swatch" id="theme-azzurro" style="background-color: #60a5fa;" onclick="applyTheme('azzurro')"></div>
+                <div class="theme-swatch" id="theme-verde" style="background-color: #34d399;" onclick="applyTheme('verde')"></div>
+                <div class="theme-swatch" id="theme-giallo" style="background-color: #fbbf24;" onclick="applyTheme('giallo')"></div>
+                <div class="theme-swatch" id="theme-rosso" style="background-color: #fb7185;" onclick="applyTheme('rosso')"></div>
+                <div class="theme-swatch" id="theme-viola" style="background-color: #a78bfa;" onclick="applyTheme('viola')"></div>
             </div>
-            <button class="btn-secondary" style="margin-top: 20px; width:100%; border: 1px solid #ccc; padding: 10px; border-radius: 10px;" onclick="resetBgColor()">Ripristina colore base</button>
         </div>
         <div style="width: 90%; max-width: 500px;">
             <button class="btn-primary" onclick="switchView('main-view')">Torna alla Home</button>
@@ -305,16 +332,37 @@
     </div>
 
     <script>
-        // Inizializzazione Dati e Colori
+        // --- GESTIONE TEMI (Palette Colori) ---
+        const appThemes = {
+            default: { bg: '#f0f4f8', primary: '#4299e1' }, // Grigio/Azzurro polvere
+            azzurro: { bg: '#eff6ff', primary: '#60a5fa' }, // Azzurro tenue
+            verde:   { bg: '#f0fdf4', primary: '#34d399' }, // Verde pastello
+            giallo:  { bg: '#fffbeb', primary: '#fbbf24' }, // Giallo tenue/oro
+            rosso:   { bg: '#fef2f2', primary: '#fb7185' }, // Rosa antico/Rosso tenue
+            viola:   { bg: '#faf5ff', primary: '#a78bfa' }  // Lilla/Viola pastello
+        };
+
+        function applyTheme(themeName) {
+            const theme = appThemes[themeName];
+            document.documentElement.style.setProperty('--bg-color', theme.bg);
+            document.documentElement.style.setProperty('--primary', theme.primary);
+            localStorage.setItem('appTheme', themeName);
+
+            // Aggiorna l'interfaccia della selezione tema
+            document.querySelectorAll('.theme-swatch').forEach(el => el.classList.remove('active'));
+            document.getElementById('theme-' + themeName).classList.add('active');
+        }
+
+        // Inizializza il tema salvato all'avvio
+        const savedTheme = localStorage.getItem('appTheme') || 'default';
+        applyTheme(savedTheme);
+
+
+        // --- INIZIALIZZAZIONE DATI ---
         let exams = JSON.parse(localStorage.getItem('exams')) || [];
         let currentMode = 'aritmetica'; 
         let listMode = 'normal';
         let editingIndex = null;
-
-        // Carica colore sfondo salvato
-        const savedColor = localStorage.getItem('appBgColor') || '#f0f4f8';
-        document.documentElement.style.setProperty('--bg-color', savedColor);
-        document.getElementById('bgColorPicker').value = savedColor;
 
         function formatGradeDisplay(grade) {
             return grade === 32 ? `<span class="grade-lode">30L</span>` : grade;
@@ -329,17 +377,6 @@
 
         // --- IMPOSTAZIONI ---
         function openSettings() { switchView('settings-view'); }
-        
-        function changeBgColor(color) {
-            document.documentElement.style.setProperty('--bg-color', color);
-            localStorage.setItem('appBgColor', color);
-        }
-
-        function resetBgColor() {
-            const defaultCol = '#f0f4f8';
-            changeBgColor(defaultCol);
-            document.getElementById('bgColorPicker').value = defaultCol;
-        }
 
         // --- CORE LOGIC ---
         function updateUI() {
@@ -361,14 +398,14 @@
                 labelEl.innerText = "Media Ponderata";
                 document.getElementById('dot-ponderata').classList.add('active');
                 document.getElementById('dot-aritmetica').classList.remove('active');
-                votoEl.style.color = "#ed8936"; 
+                votoEl.style.color = "var(--warning)"; // Colore arancione standard per la ponderata per differenziarla
             } else {
                 let sum = exams.reduce((a, b) => a + parseInt(b.grade), 0);
                 votoEl.innerText = (sum / exams.length).toFixed(2);
                 labelEl.innerText = "Media Aritmetica";
                 document.getElementById('dot-aritmetica').classList.add('active');
                 document.getElementById('dot-ponderata').classList.remove('active');
-                votoEl.style.color = "var(--primary)"; 
+                votoEl.style.color = "var(--primary)"; // Prende il colore del tema scelto
             }
         }
 
@@ -538,13 +575,13 @@
                 currentScore = exams.reduce((acc, e) => acc + (e.grade * e.cfu), 0);
                 targetScore = target * finalDivisor;
                 minScore = missingExams.reduce((acc, e) => acc + (18 * e.cfu), 0);
-                maxScore = missingExams.reduce((acc, e) => acc + (32 * e.cfu), 0); // Max è 32 (Lode)
+                maxScore = missingExams.reduce((acc, e) => acc + (32 * e.cfu), 0);
             } else {
                 finalDivisor = exams.length + missingExams.length;
                 currentScore = exams.reduce((acc, e) => acc + e.grade, 0);
                 targetScore = target * finalDivisor;
                 minScore = missingExams.length * 18;
-                maxScore = missingExams.length * 32; // Max è 32
+                maxScore = missingExams.length * 32;
             }
 
             let pointsNeeded = targetScore - currentScore;
@@ -578,7 +615,6 @@
 
                 if(!bestExam) break; 
                 
-                // Salto logico: dal 30 non esiste il 31, si va a 32
                 if(bestExam.suggested === 30) {
                     bestExam.suggested = 32;
                     simScore += isWeighted ? (2 * bestExam.cfu) : 2; 
@@ -588,7 +624,6 @@
                 }
             }
 
-            // Stampa Risultati
             let finalAvgSimulated = ((currentScore + simScore) / finalDivisor).toFixed(2);
             let tipoMediaStr = isWeighted ? "Ponderata" : "Aritmetica";
             
