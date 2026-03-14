@@ -6,7 +6,7 @@
     <title>Media Esami</title>
     <style>
         :root {
-            --bg-color: #f0f4f8;
+            --bg-color: #f0f4f8; /* Colore di default, modificabile dalle impostazioni */
             --card-bg: #ffffff;
             --text-main: #2d3748;
             --text-muted: #718096;
@@ -15,6 +15,7 @@
             --success: #48bb78;
             --danger: #e53e3e;
             --warning: #ed8936;
+            --lode-color: #d69e2e; /* Colore dorato per la lode */
             --shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
             --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
         }
@@ -31,19 +32,41 @@
             min-height: 100vh;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s ease;
         }
 
         header {
-            width: 100%;
+            width: 90%;
+            max-width: 500px;
             padding: 20px 0;
-            text-align: center;
-            font-weight: 700;
-            font-size: 1.2rem;
-            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
-        /* --- VISTE (Main e Simulatore) --- */
-        #main-view, #simulator-view {
+        header h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--text-main);
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .settings-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: transform 0.2s;
+        }
+
+        .settings-btn:active {
+            transform: rotate(45deg);
+        }
+
+        /* --- VISTE --- */
+        #main-view, #simulator-view, #settings-view {
             width: 100%;
             display: flex;
             flex-direction: column;
@@ -57,96 +80,42 @@
         }
 
         /* --- CERCHIO MEDIA --- */
-        .dashboard {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-top: 10px;
-        }
+        .dashboard { display: flex; flex-direction: column; align-items: center; margin-top: 10px; }
 
         #display-container {
-            width: 220px;
-            height: 220px;
-            background-color: var(--card-bg);
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            box-shadow: var(--shadow-lg);
-            position: relative;
-            cursor: pointer;
-            transition: transform 0.2s ease;
+            width: 220px; height: 220px; background-color: var(--card-bg);
+            border-radius: 50%; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; box-shadow: var(--shadow-lg);
+            position: relative; cursor: pointer; transition: transform 0.2s ease;
         }
-
         #display-container:active { transform: scale(0.95); }
 
         #media-voto {
-            font-size: 3.5rem;
-            font-weight: 800;
-            color: var(--primary);
-            line-height: 1;
-            transition: color 0.3s;
+            font-size: 3.5rem; font-weight: 800; color: var(--primary);
+            line-height: 1; transition: color 0.3s;
         }
 
         #media-label {
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: var(--text-muted);
-            margin-top: 8px;
-            font-weight: 600;
+            font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;
+            color: var(--text-muted); margin-top: 8px; font-weight: 600;
         }
 
-        .swipe-indicators {
-            display: flex;
-            gap: 8px;
-            margin-top: 20px;
-        }
-
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: #cbd5e0;
-            transition: all 0.3s;
-        }
-
-        .dot.active {
-            background-color: var(--primary);
-            width: 12px;
-            border-radius: 6px;
-        }
+        .swipe-indicators { display: flex; gap: 8px; margin-top: 20px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background-color: #cbd5e0; transition: all 0.3s; }
+        .dot.active { background-color: var(--primary); width: 12px; border-radius: 6px; }
 
         /* --- PULSANTI AZIONE --- */
         .action-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 30px;
-            width: 90%;
-            max-width: 400px;
-            justify-content: center;
+            display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px;
+            width: 90%; max-width: 400px; justify-content: center;
         }
 
         .btn-action {
-            flex: 1 1 45%;
-            background-color: var(--card-bg);
-            color: var(--text-main);
-            border: none;
-            padding: 15px 5px;
-            border-radius: 16px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            cursor: pointer;
-            box-shadow: var(--shadow);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 5px;
-            transition: all 0.2s;
+            flex: 1 1 45%; background-color: var(--card-bg); color: var(--text-main);
+            border: none; padding: 15px 5px; border-radius: 16px; font-weight: 600;
+            font-size: 0.9rem; cursor: pointer; box-shadow: var(--shadow);
+            display: flex; flex-direction: column; align-items: center; gap: 5px; transition: all 0.2s;
         }
-
         .btn-action i { font-size: 1.2rem; font-style: normal; }
         .btn-action.active-edit { background-color: var(--warning); color: white; }
         .btn-action.active-delete { background-color: var(--danger); color: white; }
@@ -154,147 +123,77 @@
 
         /* --- LISTA ESAMI --- */
         .exam-list {
-            width: 90%;
-            max-width: 500px;
-            margin-top: 20px;
-            padding-bottom: 50px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+            width: 90%; max-width: 500px; margin-top: 20px; padding-bottom: 50px;
+            display: flex; flex-direction: column; gap: 12px;
         }
 
         .exam-card {
-            background: var(--card-bg);
-            padding: 16px 20px;
-            border-radius: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--shadow);
-            transition: all 0.3s ease;
+            background: var(--card-bg); padding: 16px 20px; border-radius: 16px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: var(--shadow); transition: all 0.3s ease;
         }
-
         .exam-info h4 { margin: 0; font-size: 1.1rem; color: var(--text-main); }
         .exam-info p { margin: 4px 0 0; font-size: 0.9rem; color: var(--text-muted); font-weight: 500; }
         .exam-grade { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+        .grade-lode { color: var(--lode-color); font-weight: 800; }
 
         .card-action-btn {
-            display: none;
-            border: none;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            font-size: 1.2rem;
-            cursor: pointer;
-            color: white;
-            transition: transform 0.2s;
+            display: none; border: none; border-radius: 50%; width: 40px; height: 40px;
+            font-size: 1.2rem; cursor: pointer; color: white; transition: transform 0.2s;
         }
         .card-action-btn:active { transform: scale(0.9); }
         .btn-edit-card { background-color: var(--warning); }
         .btn-delete-card { background-color: var(--danger); }
 
-        /* --- STILI INPUT E BOTTONI STANDARD --- */
-        input, select {
-            width: 100%;
-            padding: 14px;
-            margin: 8px 0;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
-            box-sizing: border-box;
-            font-size: 1rem;
-            background-color: #f7fafc;
-            transition: border-color 0.2s;
+        /* --- STILI INPUT E BOTTONI --- */
+        input:not([type="color"]):not([type="checkbox"]), select {
+            width: 100%; padding: 14px; margin: 8px 0; border-radius: 12px;
+            border: 1px solid #e2e8f0; box-sizing: border-box; font-size: 1rem;
+            background-color: #f7fafc; transition: border-color 0.2s;
         }
-
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--primary);
-            background-color: #fff;
-        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); background-color: #fff; }
 
         .btn-primary {
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            width: 100%;
-            padding: 14px;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 1rem;
-            margin-top: 15px;
-            cursor: pointer;
+            background-color: var(--primary); color: white; border: none; width: 100%;
+            padding: 14px; border-radius: 12px; font-weight: bold; font-size: 1rem;
+            margin-top: 15px; cursor: pointer;
         }
-
         .btn-secondary {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            margin-top: 15px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            text-decoration: underline;
+            background: none; border: none; color: var(--text-muted); margin-top: 15px;
+            font-size: 0.95rem; cursor: pointer; text-decoration: underline;
         }
 
-        /* --- SIMULATORE --- */
-        .sim-box {
-            background: var(--card-bg);
-            width: 90%;
-            max-width: 500px;
-            padding: 20px;
-            border-radius: 16px;
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
-            box-sizing: border-box;
-        }
-
-        .sim-exam-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-            align-items: center;
-            background: #f7fafc;
-            padding: 10px;
-            border-radius: 12px;
-            border: 1px solid #e2e8f0;
-        }
-        
-        .sim-exam-row input, .sim-exam-row select {
-            margin: 0; padding: 10px; font-size: 0.9rem;
-        }
-
-        .sim-remove-btn {
-            background: none; border: none; color: var(--danger); font-size: 1.2rem; cursor: pointer;
-        }
-
+        /* --- CHECKBOX LODE & MEDIA --- */
         .checkbox-wrapper {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            margin-top: 10px;
-            background: #f7fafc;
-            padding: 10px;
-            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: 10px; background: #f7fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0;
         }
+        .checkbox-wrapper input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: var(--lode-color); cursor:pointer; }
+        .checkbox-wrapper label { font-size: 0.95rem; color: var(--text-main); font-weight: 600; cursor:pointer;}
 
-        .checkbox-wrapper input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            margin: 0;
-            cursor: pointer;
-            accent-color: var(--primary);
+        /* --- SIMULATORE E IMPOSTAZIONI --- */
+        .sim-box {
+            background: var(--card-bg); width: 90%; max-width: 500px; padding: 20px;
+            border-radius: 16px; box-shadow: var(--shadow); margin-bottom: 20px; box-sizing: border-box;
         }
+        .sim-exam-row {
+            display: flex; gap: 10px; margin-bottom: 10px; align-items: center;
+            background: #f7fafc; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0;
+        }
+        .sim-exam-row input, .sim-exam-row select { margin: 0; padding: 10px; font-size: 0.9rem; }
+        .sim-remove-btn { background: none; border: none; color: var(--danger); font-size: 1.2rem; cursor: pointer; }
 
-        .checkbox-wrapper label {
-            font-size: 0.95rem;
-            color: var(--text-main);
-            font-weight: 600;
-            cursor: pointer;
+        .color-picker-container {
+            display: flex; align-items: center; gap: 15px; margin-top: 15px;
+            background: #f7fafc; padding: 15px; border-radius: 12px; border: 1px solid #e2e8f0;
         }
+        input[type="color"] {
+            -webkit-appearance: none; border: none; width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 50%; }
 
-        .alert {
-            padding: 15px; border-radius: 12px; margin-top: 15px; font-weight: bold; text-align: center;
-        }
+        .alert { padding: 15px; border-radius: 12px; margin-top: 15px; font-weight: bold; text-align: center; }
         .alert-danger { background: #fed7d7; color: #9b2c2c; }
         .alert-success { background: #c6f6d5; color: #276749; }
 
@@ -312,12 +211,14 @@
             box-shadow: var(--shadow-lg); transform: translateY(20px); transition: transform 0.3s;
         }
         .modal.show .modal-content { transform: translateY(0); }
-        .modal-content h3 { margin-top: 0; color: var(--text-main); }
     </style>
 </head>
 <body>
 
-    <header>I Miei Esami</header>
+    <header>
+        <div style="width: 30px;"></div> <h1>I Miei Esami</h1>
+        <button class="settings-btn" onclick="openSettings()">⚙️</button>
+    </header>
 
     <div id="main-view">
         <div class="dashboard">
@@ -332,18 +233,10 @@
         </div>
 
         <div class="action-buttons">
-            <button class="btn-action" onclick="openModal('addModal')">
-                <i>➕</i> Aggiungi
-            </button>
-            <button class="btn-action" id="btn-toggle-edit" onclick="toggleMode('edit')">
-                <i>✏️</i> Modifica
-            </button>
-            <button class="btn-action" id="btn-toggle-delete" onclick="toggleMode('delete')">
-                <i>🗑️</i> Elimina
-            </button>
-            <button class="btn-action" onclick="openSimulator()">
-                <i>🎯</i> Calcola
-            </button>
+            <button class="btn-action" onclick="openModal('addModal')"><i>➕</i> Aggiungi</button>
+            <button class="btn-action" id="btn-toggle-edit" onclick="toggleMode('edit')"><i>✏️</i> Modifica</button>
+            <button class="btn-action" id="btn-toggle-delete" onclick="toggleMode('delete')"><i>🗑️</i> Elimina</button>
+            <button class="btn-action" onclick="openSimulator()"><i>🎯</i> Calcola</button>
         </div>
 
         <div class="exam-list" id="main-exam-list"></div>
@@ -357,7 +250,7 @@
             <input type="number" id="sim-target" placeholder="es. 27.5" step="0.1" style="font-size: 1.5rem; font-weight:bold; text-align:center; color: var(--primary);">
             
             <div class="checkbox-wrapper">
-                <input type="checkbox" id="sim-use-weighted">
+                <input type="checkbox" id="sim-use-weighted" style="accent-color: var(--primary);">
                 <label for="sim-use-weighted">Calcola su Media Ponderata</label>
             </div>
         </div>
@@ -367,23 +260,44 @@
                 <label style="font-weight: bold; color: var(--text-muted); font-size: 0.9rem;">ESAMI MANCANTI:</label>
                 <button onclick="addSimRow()" style="background:var(--primary); color:white; border:none; border-radius:50%; width:30px; height:30px; cursor:pointer;">+</button>
             </div>
-            <div id="sim-exams-container">
-                </div>
+            <div id="sim-exams-container"></div>
         </div>
 
         <div style="width: 90%; max-width: 500px;">
             <button class="btn-primary" onclick="calculateSimulation()">Calcola Voti Necessari</button>
-            <button class="btn-secondary" style="width: 100%;" onclick="closeSimulator()">Torna indietro</button>
+            <button class="btn-secondary" style="width: 100%;" onclick="switchView('main-view')">Torna indietro</button>
         </div>
 
         <div id="sim-results" style="width: 90%; max-width: 500px; margin-top: 20px; padding-bottom: 50px;"></div>
+    </div>
+
+    <div id="settings-view" style="display: none;">
+        <h2 style="margin-top: 0;">Impostazioni</h2>
+        <div class="sim-box">
+            <h4 style="margin-top: 0; color: var(--text-main);">Colore di Sfondo App</h4>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 10px;">Personalizza il colore principale dello sfondo dell'applicazione.</p>
+            <div class="color-picker-container">
+                <input type="color" id="bgColorPicker" value="#f0f4f8" onchange="changeBgColor(this.value)">
+                <span style="font-weight: 500; color: var(--text-main);">Scegli il colore</span>
+            </div>
+            <button class="btn-secondary" style="margin-top: 20px; width:100%; border: 1px solid #ccc; padding: 10px; border-radius: 10px;" onclick="resetBgColor()">Ripristina colore base</button>
+        </div>
+        <div style="width: 90%; max-width: 500px;">
+            <button class="btn-primary" onclick="switchView('main-view')">Torna alla Home</button>
+        </div>
     </div>
 
     <div id="addModal" class="modal">
         <div class="modal-content">
             <h3 id="modal-title">Nuovo Esame</h3>
             <input type="text" id="nameInput" placeholder="Nome Materia">
-            <input type="number" id="gradeInput" placeholder="Voto (es. 30)">
+            <input type="number" id="gradeInput" placeholder="Voto (18-30)" oninput="checkLode()">
+            
+            <div class="checkbox-wrapper" id="lode-wrapper" style="display: none;">
+                <input type="checkbox" id="lodeInput">
+                <label for="lodeInput">Aggiungi Lode (+)</label>
+            </div>
+
             <input type="number" id="cfuInput" placeholder="CFU (es. 6)">
             <button class="btn-primary" onclick="saveExam()">SALVA</button>
             <button class="btn-secondary" onclick="closeModal('addModal')">Annulla</button>
@@ -391,10 +305,41 @@
     </div>
 
     <script>
+        // Inizializzazione Dati e Colori
         let exams = JSON.parse(localStorage.getItem('exams')) || [];
-        let currentMode = 'aritmetica'; // Impostata come default
+        let currentMode = 'aritmetica'; 
         let listMode = 'normal';
         let editingIndex = null;
+
+        // Carica colore sfondo salvato
+        const savedColor = localStorage.getItem('appBgColor') || '#f0f4f8';
+        document.documentElement.style.setProperty('--bg-color', savedColor);
+        document.getElementById('bgColorPicker').value = savedColor;
+
+        function formatGradeDisplay(grade) {
+            return grade === 32 ? `<span class="grade-lode">30L</span>` : grade;
+        }
+
+        function switchView(viewId) {
+            document.getElementById('main-view').style.display = 'none';
+            document.getElementById('simulator-view').style.display = 'none';
+            document.getElementById('settings-view').style.display = 'none';
+            document.getElementById(viewId).style.display = 'flex';
+        }
+
+        // --- IMPOSTAZIONI ---
+        function openSettings() { switchView('settings-view'); }
+        
+        function changeBgColor(color) {
+            document.documentElement.style.setProperty('--bg-color', color);
+            localStorage.setItem('appBgColor', color);
+        }
+
+        function resetBgColor() {
+            const defaultCol = '#f0f4f8';
+            changeBgColor(defaultCol);
+            document.getElementById('bgColorPicker').value = defaultCol;
+        }
 
         // --- CORE LOGIC ---
         function updateUI() {
@@ -407,48 +352,53 @@
             const votoEl = document.getElementById('media-voto');
             const labelEl = document.getElementById('media-label');
 
-            if (exams.length === 0) {
-                votoEl.innerText = "0.0";
-                return;
-            }
+            if (exams.length === 0) { votoEl.innerText = "0.0"; return; }
 
             if (currentMode === 'ponderata') {
                 let totalPoints = 0, totalCFU = 0;
                 exams.forEach(e => { totalPoints += (e.grade * e.cfu); totalCFU += parseInt(e.cfu); });
                 votoEl.innerText = (totalPoints / totalCFU).toFixed(2);
                 labelEl.innerText = "Media Ponderata";
-                
-                // Aggiorna indicatori e colori
                 document.getElementById('dot-ponderata').classList.add('active');
                 document.getElementById('dot-aritmetica').classList.remove('active');
-                votoEl.style.color = "#ed8936"; // Arancione per la ponderata
+                votoEl.style.color = "#ed8936"; 
             } else {
                 let sum = exams.reduce((a, b) => a + parseInt(b.grade), 0);
                 votoEl.innerText = (sum / exams.length).toFixed(2);
                 labelEl.innerText = "Media Aritmetica";
-                
-                // Aggiorna indicatori e colori
                 document.getElementById('dot-aritmetica').classList.add('active');
                 document.getElementById('dot-ponderata').classList.remove('active');
-                votoEl.style.color = "var(--primary)"; // Azzurro per l'aritmetica
+                votoEl.style.color = "var(--primary)"; 
             }
         }
 
         function toggleMedia() {
             currentMode = (currentMode === 'ponderata') ? 'aritmetica' : 'ponderata';
-            
-            // Animazione di rimbalzo fluida
             const circle = document.getElementById('display-container');
             circle.style.transform = 'scale(0.9)';
             setTimeout(() => { circle.style.transform = 'scale(1)'; }, 150);
-            
             calculateMedia();
+        }
+
+        function checkLode() {
+            const val = document.getElementById('gradeInput').value;
+            const lodeWrapper = document.getElementById('lode-wrapper');
+            if(val == 30 || val == 32) {
+                lodeWrapper.style.display = 'flex';
+                if(val == 32) document.getElementById('lodeInput').checked = true;
+            } else {
+                lodeWrapper.style.display = 'none';
+                document.getElementById('lodeInput').checked = false;
+            }
         }
 
         function saveExam() {
             const name = document.getElementById('nameInput').value.trim() || "Materia senza nome";
-            const grade = parseInt(document.getElementById('gradeInput').value);
+            let grade = parseInt(document.getElementById('gradeInput').value);
             const cfu = parseInt(document.getElementById('cfuInput').value);
+            const isLode = document.getElementById('lodeInput').checked;
+
+            if(grade === 30 && isLode) grade = 32;
 
             if(grade >= 18 && grade <= 32 && cfu > 0) {
                 if (editingIndex !== null) { exams[editingIndex] = {name, grade, cfu}; editingIndex = null; } 
@@ -475,7 +425,7 @@
             exams.forEach((e, index) => {
                 const card = document.createElement('div');
                 card.className = "exam-card";
-                let actionHTML = `<div class="exam-grade">${e.grade}</div>`;
+                let actionHTML = `<div class="exam-grade">${formatGradeDisplay(e.grade)}</div>`;
                 if (listMode === 'edit') actionHTML = `<button class="card-action-btn btn-edit-card" style="display:block;" onclick="openEditModal(${index})">✏️</button>`;
                 else if (listMode === 'delete') actionHTML = `<button class="card-action-btn btn-delete-card" style="display:block;" onclick="deleteExam(${index})">🗑️</button>`;
 
@@ -489,10 +439,15 @@
 
         function openEditModal(index) {
             editingIndex = index;
+            let ex = exams[index];
             document.getElementById('modal-title').innerText = "Modifica Esame";
-            document.getElementById('nameInput').value = exams[index].name;
-            document.getElementById('gradeInput').value = exams[index].grade;
-            document.getElementById('cfuInput').value = exams[index].cfu;
+            document.getElementById('nameInput').value = ex.name;
+            document.getElementById('gradeInput').value = ex.grade === 32 ? 30 : ex.grade;
+            document.getElementById('cfuInput').value = ex.cfu;
+            
+            checkLode();
+            if(ex.grade === 32) document.getElementById('lodeInput').checked = true;
+
             openModal('addModal');
             toggleMode('normal'); 
         }
@@ -501,7 +456,7 @@
             if(confirm(`Eliminare "${exams[index].name}"?`)) { exams.splice(index, 1); updateUI(); }
         }
 
-        // --- MODALI E GESTIONE SWIPE ---
+        // --- MODALI ---
         function openModal(id) { 
             const modal = document.getElementById(id);
             modal.style.display = 'flex';
@@ -511,49 +466,32 @@
                 document.getElementById('nameInput').value = "";
                 document.getElementById('gradeInput').value = "";
                 document.getElementById('cfuInput').value = "";
+                document.getElementById('lode-wrapper').style.display = 'none';
+                document.getElementById('lodeInput').checked = false;
             }
         }
-        
         function closeModal(id) { 
             const modal = document.getElementById(id);
             modal.classList.remove('show');
             setTimeout(() => { modal.style.display = 'none'; editingIndex = null; }, 300);
         }
 
-        // Swipe su mobile (migliorato per non interferire con il click)
         let touchstartX = 0;
         let isSwiping = false;
         const slider = document.getElementById('display-container');
-        
-        slider.addEventListener('touchstart', e => { 
-            touchstartX = e.changedTouches[0].screenX; 
-        }, {passive: true});
-        
-        slider.addEventListener('touchmove', () => { 
-            isSwiping = true; // Rileva che l'utente sta scorrendo, non tappando
-        }, {passive: true});
-        
+        slider.addEventListener('touchstart', e => { touchstartX = e.changedTouches[0].screenX; }, {passive: true});
+        slider.addEventListener('touchmove', () => { isSwiping = true; }, {passive: true});
         slider.addEventListener('touchend', e => {
             let touchendX = e.changedTouches[0].screenX;
-            let diffX = Math.abs(touchendX - touchstartX);
-            
-            if (isSwiping && diffX > 40) {
-                toggleMedia(); // Esegui lo switch solo se è un vero swipe orizzontale
-            }
-            isSwiping = false; // Resetta lo stato
+            if (isSwiping && Math.abs(touchendX - touchstartX) > 40) toggleMedia();
+            isSwiping = false; 
         }, {passive: true});
 
         // --- LOGICA SIMULATORE ---
         function openSimulator() {
-            document.getElementById('main-view').style.display = 'none';
-            document.getElementById('simulator-view').style.display = 'flex';
+            switchView('simulator-view');
             if(document.querySelectorAll('.sim-exam-row').length === 0) addSimRow();
             document.getElementById('sim-results').innerHTML = ''; 
-        }
-
-        function closeSimulator() {
-            document.getElementById('simulator-view').style.display = 'none';
-            document.getElementById('main-view').style.display = 'flex';
         }
 
         function addSimRow() {
@@ -575,7 +513,7 @@
 
         function calculateSimulation() {
             const target = parseFloat(document.getElementById('sim-target').value);
-            if(!target || target < 18 || target > 30) return alert("Inserisci una media obiettivo tra 18 e 30.");
+            if(!target || target < 18 || target > 32) return alert("Inserisci una media obiettivo realistica.");
 
             const examRows = document.querySelectorAll('.sim-exam-row');
             if(examRows.length === 0) return alert("Aggiungi almeno un esame mancante col tasto +");
@@ -587,55 +525,50 @@
                 let name = row.querySelector('.sim-name').value || "Materia";
                 let cfu = parseInt(row.querySelector('.sim-cfu').value);
                 let diff = parseInt(row.querySelector('.sim-diff').value); 
-                
-                if(!cfu || cfu < 1) return alert("Assicurati di aver inserito i CFU per tutti gli esami mancanti.");
+                if(!cfu || cfu < 1) return alert("Inserisci i CFU per tutti gli esami.");
                 missingExams.push({name, cfu, diff, suggested: 18}); 
             }
 
-            let currentScore = 0, targetScore = 0, minScore = 0, maxScore = 0;
-            let finalDivisor = 0; // Sarà il numero totale di esami (se aritmetica) o totale CFU (se ponderata)
+            let currentScore = 0, targetScore = 0, minScore = 0, maxScore = 0, finalDivisor = 0;
 
             if (isWeighted) {
                 let currentCFU = exams.reduce((acc, e) => acc + e.cfu, 0);
                 let missingCFU = missingExams.reduce((acc, e) => acc + e.cfu, 0);
                 finalDivisor = currentCFU + missingCFU;
-                
                 currentScore = exams.reduce((acc, e) => acc + (e.grade * e.cfu), 0);
                 targetScore = target * finalDivisor;
                 minScore = missingExams.reduce((acc, e) => acc + (18 * e.cfu), 0);
-                maxScore = missingExams.reduce((acc, e) => acc + (30 * e.cfu), 0);
+                maxScore = missingExams.reduce((acc, e) => acc + (32 * e.cfu), 0); // Max è 32 (Lode)
             } else {
                 finalDivisor = exams.length + missingExams.length;
-                
                 currentScore = exams.reduce((acc, e) => acc + e.grade, 0);
                 targetScore = target * finalDivisor;
                 minScore = missingExams.length * 18;
-                maxScore = missingExams.length * 30;
+                maxScore = missingExams.length * 32; // Max è 32
             }
 
             let pointsNeeded = targetScore - currentScore;
             let resultsDiv = document.getElementById('sim-results');
 
             if(pointsNeeded > maxScore) {
-                resultsDiv.innerHTML = `<div class="alert alert-danger">Impossibile! Dovresti prendere più di 30 in tutti gli esami per arrivare a ${target}.</div>`;
+                resultsDiv.innerHTML = `<div class="alert alert-danger">Impossibile! Dovresti prendere più di 30 e Lode in tutti gli esami.</div>`;
                 return;
             }
-
             if(pointsNeeded <= minScore) {
-                resultsDiv.innerHTML = `<div class="alert alert-success">Ottime notizie! Ti basta prendere 18 in tutti gli esami per raggiungere o superare ${target}.</div>`;
+                resultsDiv.innerHTML = `<div class="alert alert-success">Ottime notizie! Ti basta prendere 18 in tutti gli esami.</div>`;
                 return;
             }
 
-            // Algoritmo di Distribuzione Intelligente
+            // Algoritmo di Distribuzione Intelligente con salto 30 -> 32
             let simScore = minScore;
-            
             while(simScore < pointsNeeded) {
                 let bestExam = null;
                 let bestScoreValue = -1;
 
                 for(let ex of missingExams) {
-                    if(ex.suggested < 30) {
-                        let heuristicScore = (30 - ex.suggested) * ex.diff; 
+                    if(ex.suggested < 32) {
+                        let distanceToMax = 32 - ex.suggested;
+                        let heuristicScore = distanceToMax * ex.diff; 
                         if(heuristicScore > bestScoreValue) {
                             bestScoreValue = heuristicScore;
                             bestExam = ex;
@@ -644,8 +577,15 @@
                 }
 
                 if(!bestExam) break; 
-                bestExam.suggested++;
-                simScore += isWeighted ? bestExam.cfu : 1; 
+                
+                // Salto logico: dal 30 non esiste il 31, si va a 32
+                if(bestExam.suggested === 30) {
+                    bestExam.suggested = 32;
+                    simScore += isWeighted ? (2 * bestExam.cfu) : 2; 
+                } else {
+                    bestExam.suggested++;
+                    simScore += isWeighted ? bestExam.cfu : 1; 
+                }
             }
 
             // Stampa Risultati
@@ -662,7 +602,7 @@
                             <h4>${ex.name}</h4>
                             <p>${ex.cfu} CFU • ${diffLabel}</p>
                         </div>
-                        <div class="exam-grade">${ex.suggested}</div>
+                        <div class="exam-grade">${formatGradeDisplay(ex.suggested)}</div>
                     </div>
                 `;
             });
